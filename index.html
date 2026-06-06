@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdForge AI — Advertisement Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">AdForge <em>AI</em></span>
+    </div>
+    <nav class="header-pills">
+      <span class="pill">Electric</span>
+      <span class="pill">Creative</span>
+      <span class="pill">Instant</span>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-eyebrow">Degree Project — AI Advertising System</div>
+    <h1 class="hero-title">Turn any product into<br/><span class="accent">a 30-second ad.</span></h1>
+    <p class="hero-sub">Enter a product name and get a full campaign: script, storyboard, voiceover, music direction, keywords, and social copy — powered by Claude AI.</p>
+
+    <div class="input-row">
+      <div class="input-wrap">
+        <span class="input-icon">◎</span>
+        <input
+          type="text"
+          id="product-input"
+          placeholder="e.g. Smart Water Bottle, Electric Scooter, Yoga App..."
+          autocomplete="off"
+          aria-label="Product name"
+        />
+      </div>
+      <button id="generate-btn" onclick="generateAd()" aria-label="Generate advertisement">
+        <span class="btn-label">Generate Ad</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+    <div class="quick-chips" aria-label="Quick product examples">
+      <span class="chip" onclick="quickFill('Smart Water Bottle')">Smart Water Bottle</span>
+      <span class="chip" onclick="quickFill('Electric Family Car')">Electric Family Car</span>
+      <span class="chip" onclick="quickFill('AI Fitness App')">AI Fitness App</span>
+      <span class="chip" onclick="quickFill('Noise-Cancelling Headphones')">Headphones</span>
+      <span class="chip" onclick="quickFill('Organic Skincare Serum')">Skincare Serum</span>
+    </div>
+  </section>
+
+  <!-- Loading State -->
+  <div id="loading" class="loading-state hidden" aria-live="polite" aria-label="Generating advertisement">
+    <div class="loader-ring"></div>
+    <div class="loader-messages">
+      <p class="loader-msg active" id="lm-0">Briefing the creative team...</p>
+      <p class="loader-msg" id="lm-1">Writing the script...</p>
+      <p class="loader-msg" id="lm-2">Storyboarding your scenes...</p>
+      <p class="loader-msg" id="lm-3">Finalising campaign assets...</p>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <main id="result-section" class="results hidden" aria-live="polite">
+
+    <!-- Campaign Header -->
+    <div class="campaign-header">
+      <div class="campaign-meta">
+        <span class="meta-label">Campaign for</span>
+        <h2 class="campaign-product" id="r-product"></h2>
+      </div>
+      <button class="download-btn" onclick="downloadJSON()" aria-label="Download campaign JSON">
+        ⬇ Download JSON
+      </button>
+    </div>
+
+    <!-- Hero stat strip -->
+    <div class="stat-strip">
+      <div class="stat-card">
+        <span class="stat-num">30</span>
+        <span class="stat-label">seconds</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">6</span>
+        <span class="stat-label">scenes</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="kw-count">8</span>
+        <span class="stat-label">keywords</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">1</span>
+        <span class="stat-label">campaign</span>
+      </div>
+    </div>
+
+    <!-- Title & Tagline -->
+    <div class="result-grid two-col">
+      <div class="result-block accent-block">
+        <div class="block-label">Product title</div>
+        <div class="block-content large-text" id="r-title"></div>
+      </div>
+      <div class="result-block">
+        <div class="block-label">Tagline</div>
+        <div class="block-content tagline-text" id="r-tagline"></div>
+      </div>
+    </div>
+
+    <!-- Script -->
+    <div class="result-block full-block">
+      <div class="block-header">
+        <div class="block-label">30-second script</div>
+        <button class="copy-btn" onclick="copyBlock('r-script')" aria-label="Copy script">Copy</button>
+      </div>
+      <div class="block-content script-text" id="r-script"></div>
+    </div>
+
+    <!-- Storyboard -->
+    <div class="full-block">
+      <div class="block-label" style="margin-bottom:16px">Scene-by-scene storyboard</div>
+      <div class="storyboard-grid" id="r-scenes"></div>
+    </div>
+
+    <!-- Voiceover & Music -->
+    <div class="result-grid two-col">
+      <div class="result-block">
+        <div class="block-header">
+          <div class="block-label">Voice-over narration</div>
+          <button class="copy-btn" onclick="copyBlock('r-voiceover')" aria-label="Copy voiceover">Copy</button>
+        </div>
+        <div class="block-content" id="r-voiceover"></div>
+      </div>
+      <div class="result-block music-block">
+        <div class="block-label">Background music</div>
+        <div class="music-genre" id="r-music-style"></div>
+        <div class="block-content small-text" id="r-music-desc"></div>
+      </div>
+    </div>
+
+    <!-- Keywords -->
+    <div class="result-block full-block">
+      <div class="block-label">Marketing keywords</div>
+      <div class="keywords-wrap" id="r-keywords"></div>
+    </div>
+
+    <!-- Social Caption -->
+    <div class="result-block full-block">
+      <div class="block-header">
+        <div class="block-label">Social media caption</div>
+        <button class="copy-btn" onclick="copyBlock('r-social')" aria-label="Copy social caption">Copy</button>
+      </div>
+      <div class="block-content" id="r-social"></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-banner">
+      <span class="cta-label">Call to action</span>
+      <span class="cta-text" id="r-cta"></span>
+    </div>
+
+    <!-- Regenerate -->
+    <div class="regen-row">
+      <button class="regen-btn" onclick="generateAd()">↺ Regenerate Campaign</button>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p>AdForge AI — Degree Mini Project &nbsp;|&nbsp; Built with HTML · CSS · JavaScript · Claude AI API</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
